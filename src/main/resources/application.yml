@@ -10,24 +10,66 @@
 # UNIX or MAC
 spring:
   profiles:
-    active : h2
+    active: test  # Cambia a test para usar H2 en pruebas
 
-logging :
-  # DEBUG, INFO , ERROR
-  level :
-    root : INFO
+---
+# Configuración DEVELOPMENT (MySQL)
+spring:
+  profiles:
+    active: dev  # Cambia de "test" a "dev"
+  application:
+    name: petclinic
 
-  # Output to a temp_folder/file
-  file :
-    name : ${user.home}/logs/application.log
+---
+# Configuración DEVELOPMENT (MySQL)
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:mysql://localhost:3306/PETCLINIC_DB?useSSL=false
+    username: root
+    password:   # Deja vacío si no hay contraseña en XAMPP
+    platform: mysql
+    initialization-mode: always
 
-  pattern :
-  # Logging pattern for the console : IT IS OK
-  # console : %d{yy-MM-dd HH:mm:ss} - %logger{36} - %msg%n
+  jpa:
+    generate-ddl: false
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
 
-  # Logging pattern for file : DONT WORK, DISABLE WRITE FILE LOG
-  # file : %d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%
+---
+# Configuración TEST (H2 en memoria) - SOLO PARA PRUEBAS
+spring:
+  config:
+    activate:
+      on-profile: test
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    initialization-mode: always
 
-server :
-  port : 8080
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
 
+  h2:
+    console:
+      enabled: true
+
+logging:
+  level:
+    root: INFO
+
+server:
+  port: 8080
